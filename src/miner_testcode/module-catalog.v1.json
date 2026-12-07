@@ -440,6 +440,85 @@
           "maximum": 180
         }
       ]
+    },
+    {
+      "id": "pause_resume_regression",
+      "name": "Pause and resume regression",
+      "description": "Verify normal pause/resume, pause during cold-boot startup, and software restart recovery.",
+      "test_pattern": "test_pause_resume_regression.py",
+      "required_capabilities": [
+        "http"
+      ],
+      "options": [
+        {
+          "id": "min_hashrate_ghs",
+          "label": "Minimum hashrate (GH/s)",
+          "description": "Lowest healthy observed hashrate after startup or resume.",
+          "type": "integer",
+          "required": false,
+          "default": 100,
+          "minimum": 0,
+          "maximum": 10000000
+        },
+        {
+          "id": "pause_timeout",
+          "label": "Pause timeout (seconds)",
+          "description": "Maximum wait for safe-off after requesting pause.",
+          "type": "integer",
+          "required": false,
+          "default": 60,
+          "minimum": 5,
+          "maximum": 300
+        },
+        {
+          "id": "resume_timeout",
+          "label": "Resume timeout (seconds)",
+          "description": "Maximum wait for healthy mining recovery after resume or restart.",
+          "type": "integer",
+          "required": false,
+          "default": 180,
+          "minimum": 15,
+          "maximum": 600
+        },
+        {
+          "id": "cold_boot_window_seconds",
+          "label": "Cold-boot pause window (seconds)",
+          "description": "Maximum uptime still treated as the cold-boot startup window.",
+          "type": "integer",
+          "required": false,
+          "default": 15,
+          "minimum": 3,
+          "maximum": 60
+        },
+        {
+          "id": "pause_hold_seconds",
+          "label": "Pause hold window (seconds)",
+          "description": "Duration to hold paused while verifying work counters stay frozen.",
+          "type": "integer",
+          "required": false,
+          "default": 3,
+          "minimum": 1,
+          "maximum": 60
+        },
+        {
+          "id": "require_accepted_share",
+          "label": "Require an accepted share",
+          "description": "Require an accepted share after each resume or restart.",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        },
+        {
+          "id": "accepted_share_timeout",
+          "label": "Accepted-share timeout (seconds)",
+          "description": "Maximum wait when an accepted share is required.",
+          "type": "integer",
+          "required": false,
+          "default": 240,
+          "minimum": 15,
+          "maximum": 1200
+        }
+      ]
     }
   ]
 }

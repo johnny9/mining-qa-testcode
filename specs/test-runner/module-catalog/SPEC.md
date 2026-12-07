@@ -5,13 +5,16 @@ build gates without importing runner code or retyping patterns and options.
 
 - **Lifecycle:** supported
 - **Owner:** test-runner maintainers
-- **Last reconciled:** 2026-09-13
+- **Last reconciled:** 2026-12-07
 - **Spec ID:** TR-CATALOG
 
 [Intent](intent.md) · [Acceptance](acceptance.md) · [Design](design.md) ·
 [Risks](risks.md)
 
 ## Changelog
+
+- 2026-12-07: Registered `pause_resume_regression` with bounded pause, resume,
+  cold-boot window, hold, and optional accepted-share options.
 
 - 2026-09-13: Registered bounded SV1 timestamp rolling, healthy reconnect
   cycles, and job burst options; strict timestamp checking remains the default.

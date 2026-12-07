@@ -63,6 +63,7 @@ class BitaxeDevice(MiningDevice):
 
     device_label = "ESP-Miner device"
     board_prefix = ""
+    board_prefixes: tuple[str, ...] = ()
     asic_model = ""
 
     def __init__(
@@ -200,7 +201,8 @@ class BitaxeDevice(MiningDevice):
     def identity_matches(cls, info: Mapping[str, Any]) -> bool:
         board = str(info.get("boardVersion", ""))
         asic = str(info.get("ASICModel", ""))
-        return board.startswith(cls.board_prefix) and asic == cls.asic_model
+        prefixes = cls.board_prefixes or (cls.board_prefix,)
+        return any(board.startswith(prefix) for prefix in prefixes) and asic == cls.asic_model
 
     @classmethod
     def state_from_info(cls, info: Mapping[str, Any]) -> DeviceState:

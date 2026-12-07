@@ -5,7 +5,7 @@
 | Component | Responsibility | Implementation pointer |
 |---|---|---|
 | Common AxeOS adapter | API, pool, restart, monitor, telemetry, serial, upgrade, logs, cleanup | `src/miner_testcode/devices/bitaxe.py:BitaxeDevice` |
-| Bonanza profile | Require board `1002` and ASIC `BZM` | `src/miner_testcode/devices/bitaxe_bonanza.py` |
+| Bonanza profile | Require board `1002` or `1004` and ASIC `BZM` | `src/miner_testcode/devices/bitaxe_bonanza.py` |
 | Gamma profile | Require board `602` and ASIC `BM1370` | `src/miner_testcode/devices/bitaxe.py:BitaxeGammaDevice` |
 | Type registry | Expose `bitaxe_bonanza` and `bitaxe_602` | `src/miner_testcode/devices/__init__.py` |
 

@@ -15,6 +15,18 @@ class BitaxeStateTest(unittest.TestCase):
         self.assertTrue(issubclass(BitaxeGammaDevice, BitaxeDevice))
         self.assertTrue(issubclass(BitaxeBonanzaDevice, BitaxeDevice))
         self.assertIs(Bitaxe602Device, BitaxeGammaDevice)
+        self.assertTrue(
+            BitaxeBonanzaDevice.identity_matches({"boardVersion": "1002", "ASICModel": "BZM"})
+        )
+        self.assertTrue(
+            BitaxeBonanzaDevice.identity_matches({"boardVersion": "1004", "ASICModel": "BZM"})
+        )
+        self.assertFalse(
+            BitaxeBonanzaDevice.identity_matches({"boardVersion": "1003", "ASICModel": "BZM"})
+        )
+        self.assertFalse(
+            BitaxeBonanzaDevice.identity_matches({"boardVersion": "1004", "ASICModel": "BM1370"})
+        )
 
     def test_normalizes_live_api_contract(self) -> None:
         state = BitaxeBonanzaDevice.state_from_info(
