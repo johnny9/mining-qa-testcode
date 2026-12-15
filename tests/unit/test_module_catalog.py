@@ -77,6 +77,7 @@ class ModuleCatalogTest(unittest.TestCase):
         module = catalog.module("stratum_v1_regression")
         options = {option.id: option for option in module.options}
         self.assertEqual(options["max_ntime_roll_seconds"].default, 0)
+        self.assertEqual(options["repeated_job_seconds"].default, 0)
 
         def select(values):
             return selected_module_options({"MINER_TEST_MODULE_OPTIONS": json.dumps({
@@ -84,10 +85,11 @@ class ModuleCatalogTest(unittest.TestCase):
             })}, catalog)
 
         values = {"max_ntime_roll_seconds": 60, "healthy_reconnect_cycles": 3,
-                  "job_burst_count": 24}
+                  "job_burst_count": 24, "repeated_job_seconds": 30}
         self.assertEqual(dict(select(values)[1]), values)
         for invalid in ({"max_ntime_roll_seconds": -1}, {"max_ntime_roll_seconds": 121},
                         {"max_ntime_roll_seconds": True}, {"max_ntime_roll_seconds": 1.5},
+                        {"repeated_job_seconds": -1}, {"repeated_job_seconds": 121},
                         {"healthy_reconnect_cycles": 2}, {"healthy_reconnect_cycles": 11},
                         {"job_burst_count": 11}, {"job_burst_count": 65}):
             with self.subTest(values=invalid), self.assertRaises(ConfigError):

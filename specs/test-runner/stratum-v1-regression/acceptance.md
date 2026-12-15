@@ -29,8 +29,29 @@
   accepted work, three healthy server-directed reconnects retain the pool,
   oversized job fields are rejected, and the latest clean job survives a
   bounded burst.
+- [x] **TR-STRATUM-AC-11:** With `repeated_job_seconds` set, a template repeated
+  under a new job ID, with the same or a 2-second-later ntime, produces no
+  share whose header was already submitted for the first job. Too few shares
+  fail the case, and a repeated header does not skip later cases.
 
 ## Verification evidence
+
+- 2026-12-15: Network-only HIL of the repeated-job check at 30 seconds per job.
+  Unfixed firmware failed only that case: Bonanza 1002 / BZM
+  `v0.1.0-320-gc1215bde` repeated 11 of 17 shares for the identical job and
+  5 of 25 for the 2-second-later job; Gamma 602 / BM1370
+  `v2.15.2rc0-116-ge0d6c91a` repeated 30 of 30 for the identical job and none
+  for the later one, because it does not roll ntime. Bonanza 1002 with the fix
+  (`v0.1.0-321-g3334487b`) passed run `20261215T205402.581643Z` with no
+  repeated header. Pool settings matched the recorded baseline after every
+  run. A fixed BM1370 image was not run through this suite.
+  With `--validation-pr 1897` the same 1002 image passed the repeated-job case
+  and then failed case 92: it submits version bits `00000000` while BIP310 is
+  still pending. Case 92 fails the same way with the repeated-job check off,
+  so this is a firmware difference from the September images that passed AC-10.
+- 2026-12-15: `tests.unit.test_validation_tests.RepeatedJobTest` runs the same
+  case against simulated loopback miners that restart or continue extranonce2,
+  with and without ntime rolling, and covers the share minimum and bounds.
 
 - 2026-09-13: Integration regression reproduced the valid-job constructor
   rejecting an intentionally oversized ID before transmission. The malformed

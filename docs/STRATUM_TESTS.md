@@ -65,6 +65,8 @@ healthy_reconnect_cycles = 3
 job_burst_count = 24
 # For Bonanza/BZM, opt into its hardware timestamp rolling range.
 max_ntime_roll_seconds = 60
+# Optional: check that a repeated job gets new work. 0 skips the check.
+repeated_job_seconds = 30
 ```
 
 - `advertised_host` is the test computer's address as seen by the miner.
@@ -74,6 +76,8 @@ max_ntime_roll_seconds = 60
   check;
 - `max_ntime_roll_seconds` defaults to 0 (exact timestamps). Set 60 for BZM;
   backward timestamps and values outside the configured range still fail.
+- `repeated_job_seconds` turns on the repeated-job check described below. It
+  sets how long each of the four jobs is mined, up to 120 seconds.
 
 Run only the regression module:
 
@@ -111,7 +115,15 @@ The normal suite reports separate checks for:
 4. new work and a submitted share;
 5. a difficulty change followed by fresh work.
 
-The suite stops later protocol checks after the first failure. It still closes
+With `repeated_job_seconds` set, the suite also checks repeated jobs. The fake
+pool sends the same job again under a new job ID, first unchanged and then with
+a timestamp 2 seconds later. The test fails if the miner submits work it already
+submitted for the first job. A pool rejects such shares as duplicates. The
+check takes about four times the configured seconds. If it reports too few
+shares, raise `repeated_job_seconds` or lower `share_difficulty`.
+
+The suite stops later protocol checks after the first failure, except that
+repeated work does not stop them. It still closes
 the fake server and restores the device.
 
 Additional parser-hardening cases are kept as optional pull-request validation.

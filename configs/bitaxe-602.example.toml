@@ -84,6 +84,8 @@ reconnect_timeout = 45
 accept_timeout = 20
 healthy_reconnect_cycles = 3
 job_burst_count = 24
+# Set to 30 to check that a job repeated under a new ID gets new work.
+repeated_job_seconds = 0
 
 [tests.stratum_v2_regression]
 # Use the test host's LAN address. The fake listener generates a fresh

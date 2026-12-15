@@ -20,6 +20,8 @@
 
 - `[tests.stratum_v1_regression]` supplies enablement, bind/advertised host,
   port, username/password, share difficulty, and bounded waits.
+- `repeated_job_seconds` (0–120, default 0) is the mining time for each of the
+  four jobs in the repeated-job check; zero skips the check.
 - Optional PR-specific bounds include `healthy_reconnect_cycles` (3–10) and
   `job_burst_count` (12–64).
 - The advertised host must be reachable from the miner; a wildcard bind
@@ -100,6 +102,17 @@ The same check applies to ordinary shares and the burst's final clean job.
 Valid-work fixture IDs stay below the upstream 32-byte ID storage limit;
 oversized IDs are reserved for explicit rejection cases sent as raw
 notifications, preserving the valid-job constructor bound.
+
+The repeated-job case sends two pairs of jobs with `clean_jobs = false`. Both
+jobs in a pair share one template; only the job ID and, in the second pair, an
+ntime 2 seconds later differ. This follows the job pairs recorded from
+public-pool.io on 2026-12-15. Within a pair the header depends only on
+extranonce2, ntime, nonce, and version bits, so equal values mean the same
+header. Each job needs at least five distinct shares, because a miner that
+submits too little cannot show that its work is new. The later-ntime pair can
+only fail on miners that roll ntime. The jobs use realistic nbits so that
+ordinary shares are not counted as found blocks. A repeated header leaves the
+session usable, so it fails this case without skipping later ones.
 
 Standard positive coinbases adjust scriptSig length for the chosen extranonce1
 and extranonce2 lengths, including zero-length extranonce2. Fixture construction

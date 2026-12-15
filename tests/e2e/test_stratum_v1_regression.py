@@ -104,6 +104,7 @@ class StratumV1RegressionTest(MinerTestCase):
     ) -> tuple[FakeStratumV1Server, Mapping[str, Any], str]:
         settings = self.settings_for("stratum_v1_regression")
         self._max_ntime_roll_seconds()
+        self._repeated_job_seconds()
         advertised_host = str(settings.get("advertised_host", "")).strip()
         if not advertised_host:
             self.fail(
@@ -217,6 +218,12 @@ class StratumV1RegressionTest(MinerTestCase):
         value = self.settings_for("stratum_v1_regression").get("max_ntime_roll_seconds", 0)
         if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 120:
             raise ValueError("max_ntime_roll_seconds must be an integer from 0 to 120")
+        return value
+
+    def _repeated_job_seconds(self) -> int:
+        value = self.settings_for("stratum_v1_regression").get("repeated_job_seconds", 0)
+        if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 120:
+            raise ValueError("repeated_job_seconds must be an integer from 0 to 120")
         return value
 
     def _assert_submission_ntime(self, submitted: str, job_ntime: str) -> None:
@@ -442,6 +449,74 @@ class StratumV1RegressionTest(MinerTestCase):
         )
         self.logger.info("Changed-difficulty share reached device state")
 
+    async def _case_06_repeated_job_gets_new_work(
+        self,
+        server: FakeStratumV1Server,
+        handshake: StratumHandshake,
+        settings: Mapping[str, Any],
+        seconds: float,
+    ) -> list[str]:
+        """Return one line for each repeated job that got already-searched work.
+
+        Each pair has one template under two job IDs. The second pair moves
+        ntime forward 2 seconds, as observed on public-pool.io; only miners
+        that roll ntime can reach the same headers there.
+        """
+        difficulty = float(settings.get("share_difficulty", 256.0))
+        connection_id = handshake.connection_id
+        server.submission_policy = None
+        repeated: list[str] = []
+        for index, ntime_step in enumerate((0, 2)):
+            standard = MiningJob.standard(f"first-ntime+{ntime_step}", clean_jobs=False)
+            first = standard.with_changes(
+                # The lock time makes each pair a different template. Realistic
+                # nbits keeps ordinary shares from counting as found blocks.
+                coinbase_2=standard.coinbase_2[:-8] + f"{index:08x}",
+                nbits="1705dd01",
+            )
+            second = first.with_changes(
+                job_id=f"again-ntime+{ntime_step}",
+                ntime=f"{(int(first.ntime, 16) + ntime_step) & 0xFFFFFFFF:08x}",
+            )
+            after = self._latest_sequence(server)
+            for offset, job in enumerate((first, second)):
+                await server.send_job(job, difficulty=difficulty, session=connection_id)
+                await asyncio.sleep(seconds)
+                await self._processing_barrier(
+                    server, connection_id, 60_000 + 2 * index + offset
+                )
+
+            searched: dict[str, set[tuple[str, int, int, int]]] = {}
+            for job in (first, second):
+                shares = [
+                    share for share in server.submissions
+                    if share.sequence > after
+                    and share.connection_id == connection_id
+                    and share.job_id == job.job_id
+                ]
+                for share in shares:
+                    self._assert_submission_ntime(share.ntime, job.ntime)
+                # The template is the same for both jobs, so these fields
+                # alone decide whether two shares are the same block header.
+                searched[job.job_id] = {
+                    (share.extranonce2.lower(), int(share.ntime, 16),
+                     int(share.nonce, 16), int(share.version_bits or "0", 16))
+                    for share in shares
+                }
+                self.assertGreaterEqual(
+                    len(searched[job.job_id]), 5,
+                    f"too few shares for {job.job_id} to detect repeated work; "
+                    "raise repeated_job_seconds or lower share_difficulty",
+                )
+            common = searched[first.job_id] & searched[second.job_id]
+            result = (f"{second.job_id}: {len(common)} of {len(searched[second.job_id])} "
+                      f"shares were already submitted for {first.job_id}")
+            self.logger.info("%s", result)
+            if common:
+                repeated.append(result)
+        await self._park_work(server, connection_id, 6)
+        return repeated
+
     def test_01_configure_extension_negotiation(self) -> None:
         self._run_ordered_case(
             self._case_01_configure_extension_negotiation(
@@ -485,6 +560,29 @@ class StratumV1RegressionTest(MinerTestCase):
                 type(self)._username,
             )
         )
+
+    def test_06_repeated_job_gets_new_work(self) -> None:
+        seconds = self._repeated_job_seconds()
+        if not seconds:
+            self.skipTest(
+                "set tests.stratum_v1_regression.repeated_job_seconds to run this check"
+            )
+        repeated: list[str] = []
+
+        async def run() -> None:
+            repeated.extend(
+                await self._case_06_repeated_job_gets_new_work(
+                    type(self)._server,
+                    type(self)._handshake,
+                    type(self)._settings,
+                    seconds,
+                )
+            )
+
+        self._run_ordered_case(run())
+        # Repeated work leaves the session healthy, so report it without
+        # skipping the later protocol cases.
+        self.assertEqual(repeated, [], "the miner searched the same headers twice")
 
     async def _case_90_fragmented_consecutive_and_boundary_messages(
         self,

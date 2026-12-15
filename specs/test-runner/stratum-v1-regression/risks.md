@@ -29,6 +29,9 @@
 - With no extranonce or version rolling, a random job's finite search space
   may contain no qualifying share; the zero-length case preserves a proven
   solution instead of lowering difficulty or increasing the timeout.
+- A repeated-job run is too short for a slow miner or a high share difficulty,
+  so overlap is missed; the five-share minimum fails such a run instead of
+  passing it.
 - A malformed large suffix is mistaken for evidence that all large suffixes
   should be rejected, breaking valid multi-payout pools.
 - Deferred negotiation is answered too late or on the wrong connection.
@@ -53,5 +56,6 @@ message sizes, burst counts, queues, and capture volume must remain limited.
 ## Rollout and rollback
 
 Add scenarios disabled or narrowly selected first. PR 1897 cases are selected
-only by `--validation-pr 1897`. Roll back by removing the new scenario while
+only by `--validation-pr 1897`. The repeated-job check runs only when
+`repeated_job_seconds` is set, because unfixed firmware fails it. Roll back by removing the new scenario while
 retaining lifecycle restoration and fake-server unit coverage.

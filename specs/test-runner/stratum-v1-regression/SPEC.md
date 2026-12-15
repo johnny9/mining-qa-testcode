@@ -5,13 +5,17 @@ Stratum V1 server, including valid work, rejected work, and bounded failures.
 
 - **Lifecycle:** supported
 - **Owner:** hardware-test maintainers
-- **Last reconciled:** 2026-09-13
+- **Last reconciled:** 2026-12-15
 - **Spec ID:** TR-STRATUM
 
 [Intent](intent.md) · [Acceptance](acceptance.md) · [Design](design.md) ·
 [Risks](risks.md)
 
 ## Changelog
+
+- 2026-12-15: Added the opt-in repeated-job check. Pools send one template
+  under several job IDs; a miner that restarts extranonce2 for each job
+  searches the same headers again and submits duplicate shares.
 
 - 2026-09-13: Make standard coinbase fixtures reflect negotiated extranonce
   sizes, keep parking difficulty within the firmware's accepted range, and

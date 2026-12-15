@@ -5,7 +5,7 @@ build gates without importing runner code or retyping patterns and options.
 
 - **Lifecycle:** supported
 - **Owner:** test-runner maintainers
-- **Last reconciled:** 2026-12-07
+- **Last reconciled:** 2026-12-15
 - **Spec ID:** TR-CATALOG
 
 [Intent](intent.md) · [Acceptance](acceptance.md) · [Design](design.md) ·
@@ -13,6 +13,8 @@ build gates without importing runner code or retyping patterns and options.
 
 ## Changelog
 
+- 2026-12-15: Registered the bounded SV1 `repeated_job_seconds` option, off by
+  default.
 - 2026-12-07: Registered `pause_resume_regression` with bounded pause, resume,
   cold-boot window, hold, and optional accepted-share options.
 
